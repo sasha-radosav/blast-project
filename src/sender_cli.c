@@ -94,8 +94,8 @@ int main(int argc, char **argv) {
             }
             if (progress_bins[i] <= 0.0f) { progress_string[i+1] = ' '; }
             else if (progress_bins[i] < 0.5f) { progress_string[i+1] = '.'; }
-            else if (progress_bins[i] < 0.999f) { progress_string[i+1] = 'x'; }
-            else if (progress_bins[i] <= 1.001f) { progress_string[i+1] = 'X'; }
+            else if (progress_bins[i] < 0.99f) { progress_string[i+1] = 'x'; }
+            else if (progress_bins[i] <= 1.01f) { progress_string[i+1] = 'X'; }
             else { progress_string[i+1] = '?'; }
         }
         printf("\x1b[2K\r");

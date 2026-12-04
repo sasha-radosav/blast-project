@@ -15,8 +15,8 @@ BLAST_Sender *BLAST_CreateSender(unsigned short port, NET_Address *receiver_addr
     sender->file_path = SDL_strdup(file_path);
 
     sender->file_name = SDL_strdup(file_name);
-    sender->record_size = 1024;
-    sender->max_records_per_packet = 16;
+    sender->record_size = record_size;
+    sender->max_records_per_packet = max_records_per_packet;
 
     sender->state = BLAST_SENDERSTATE_INIT;
 
@@ -130,7 +130,7 @@ int BLAST_RunSender(void *sender) {
                     for (int i = 0; i < _sender->records_count && records_selected_count < _sender->max_records_per_packet; ++i) {
                         if (_sender->records_sent[i] == 0) {
                             int size = _sender->record_size;
-                            if (i == _sender->records_count - 1) {
+                            if (i == _sender->records_count - 1 && _sender->file_size % _sender->record_size != 0) {
                                 size = _sender->file_size % _sender->record_size;
                             }
                             _buffer_size += size;

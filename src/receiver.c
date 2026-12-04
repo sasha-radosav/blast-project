@@ -241,7 +241,7 @@ int BLAST_RunReceiver(void *receiver) {
                     for (int i = 0; i < _receiver->records_count; ++i) {
                         if (_receiver->records_written[i] == 0) {
                             int j = i + 1;
-                            while (_receiver->records_written[j] == 0 && j < _receiver->records_count) { ++j; }
+                            while (j < _receiver->records_count && _receiver->records_written[j] == 0) { ++j; }
                             records_missed_lower[record_index] = i;
                             records_missed_upper[record_index] = j-1;
                             // SDL_Log("[Receiver %.8X]: (%d, %d)\n", _receiver->uuid, i, j-1);
