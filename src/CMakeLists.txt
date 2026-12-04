@@ -3,7 +3,6 @@ project(blast VERSION 0.0.0)
 
 find_package(SDL3 REQUIRED)
 find_package(SDL3_net REQUIRED)
-find_package(SDL3_ttf REQUIRED)
 
 add_executable(blast_send sender_cli.c)
 target_sources(blast_send
