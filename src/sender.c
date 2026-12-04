@@ -25,9 +25,9 @@ BLAST_Sender *BLAST_CreateSender(unsigned short port, NET_Address *receiver_addr
     sender->records_count = 0;
     sender->records_sent = NULL;
     sender->records_sent_count = 0;
+    sender->records_lost_count = 0;
 
     sender->thread = SDL_CreateThread(BLAST_RunSender, NULL, sender);
-    SDL_DetachThread(sender->thread);
 
     return sender;
 }
@@ -243,7 +243,7 @@ int BLAST_RunSender(void *sender) {
                         SDL_Delay(10*1000);
                         loop = false;
                     }
-                    loop = false;
+                    _sender->state = BLAST_SENDERSTATE_SENT_DISCONNECT;
                 } else {
                     // SDL_Log("[Sender %.8X]: REC_MISS is not empty. Resend requested BLASTs.\n", _sender->uuid);
                     _sender->state = BLAST_SENDERSTATE_RECEIVED_FILE_HDR_ACK;
@@ -258,8 +258,6 @@ int BLAST_RunSender(void *sender) {
     }
 
     // SDL_Log("[Sender %.8X]: Free memory.\n", _sender->uuid);
-
-    SDL_free(_sender->records_sent);
 
     SDL_CloseAsyncIO(io, true, io_queue, NULL);
     SDL_DestroyAsyncIOQueue(io_queue);

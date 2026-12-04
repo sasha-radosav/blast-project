@@ -20,7 +20,6 @@ BLAST_Receiver *BLAST_CreateReceiver(unsigned short port, int packet_loss) {
     receiver->records_written_count = 0;
 
     receiver->thread = SDL_CreateThread(BLAST_RunReceiver, NULL, receiver);
-    SDL_DetachThread(receiver->thread);
     
     return receiver;
 }
@@ -108,13 +107,13 @@ int BLAST_RunReceiver(void *receiver) {
                             io = SDL_AsyncIOFromFile(_receiver->file_name, "w");
                             if (io == NULL) {
                                 // SDL_Log("[Receiver %.8X]: ERROR: %s", _receiver->uuid, SDL_GetError());
-                                SDL_Delay(10*1000);
+                                SDL_Delay(1*1000);
                                 loop = false;
                             }
                             io_queue = SDL_CreateAsyncIOQueue();
                             if (io_queue == NULL) {
                                 // SDL_Log("[Receiver %.8X]: ERROR: %s", _receiver->uuid, SDL_GetError());
-                                SDL_Delay(10*1000);
+                                SDL_Delay(1*1000);
                                 loop = false;
                             }
 
@@ -131,7 +130,7 @@ int BLAST_RunReceiver(void *receiver) {
                     loop = false;
                 } else {
                     // SDL_Log("[Receiver %.8X]: ERROR: %s", _receiver->uuid, SDL_GetError());
-                    SDL_Delay(10*1000);
+                    SDL_Delay(1*1000);
                     loop = false;
                 }
                 break;
@@ -148,7 +147,7 @@ int BLAST_RunReceiver(void *receiver) {
                     // SDL_Log("[Receiver %.8X]: Sent FILE_HDR_ACK.\n", _receiver->uuid);
                 } else {
                     // SDL_Log("[Receiver %.8X]: ERROR: %s", _receiver->uuid, SDL_GetError());
-                    SDL_Delay(10*1000);
+                    SDL_Delay(1*1000);
                     loop = false;
                 }
                 _receiver->state = BLAST_RECEIVERSTATE_SENT_FILE_HDR_ACK;
@@ -176,7 +175,7 @@ int BLAST_RunReceiver(void *receiver) {
                     _receiver->state = BLAST_RECEIVERSTATE_RECEIVED_FILE_HDR;
                 } else {
                     // SDL_Log("[Receiver %.8X]: ERROR: %s", _receiver->uuid, SDL_GetError());
-                    SDL_Delay(10*1000);
+                    SDL_Delay(1*1000);
                     loop = false;
                 }
                 break;
@@ -206,7 +205,7 @@ int BLAST_RunReceiver(void *receiver) {
                     }
                 } else {
                     // SDL_Log("[Receiver %.8X]: ERROR: %s", _receiver->uuid, SDL_GetError());
-                    SDL_Delay(10*1000);
+                    SDL_Delay(1*1000);
                     loop = false;
                 }
                 break;
@@ -265,7 +264,7 @@ int BLAST_RunReceiver(void *receiver) {
                     // SDL_Log("[Receiver %.8X]: Sent REC_MISS.\n", _receiver->uuid);
                 } else {
                     // SDL_Log("[Receiver %.8X]: ERROR: %s", _receiver->uuid, SDL_GetError());
-                    SDL_Delay(10*1000);
+                    SDL_Delay(1*1000);
                     loop = false;
                 }
                 _receiver->state = BLAST_RECEIVERSTATE_SENT_REC_MISS;
@@ -274,9 +273,9 @@ int BLAST_RunReceiver(void *receiver) {
             case BLAST_RECEIVERSTATE_SENT_REC_MISS: {
                 bool done = (_receiver->records_written_count == _receiver->records_count);
                 if (done) {
-                    // Wait for DISCONNECT or disconnect anyway after 10s.
-                    // SDL_Log("[Receiver %.8X]: Wait for DISCONNECT or timeout after 10s.\n", _receiver->uuid);
-                    int wait = NET_WaitUntilInputAvailable(sockets, 1, 10*1000);
+                    // Wait for DISCONNECT or disconnect anyway after 1s.
+                    // SDL_Log("[Receiver %.8X]: Wait for DISCONNECT or timeout after 1s.\n", _receiver->uuid);
+                    int wait = NET_WaitUntilInputAvailable(sockets, 1, 1*1000);
                     if (wait > 0) {
                         while (NET_ReceiveDatagram(socket, &datagram) && datagram != NULL) {
                             if (NET_CompareAddresses(datagram->addr, _receiver->sender_address) != 0 || datagram->port != _receiver->sender_port) {
@@ -303,7 +302,7 @@ int BLAST_RunReceiver(void *receiver) {
                         _receiver->state = BLAST_RECEIVERSTATE_RECEIVED_DISCONNECT;
                     } else {
                         // SDL_Log("[Receiver %.8X]: ERROR: %s", _receiver->uuid, SDL_GetError());
-                        SDL_Delay(10*1000);
+                        SDL_Delay(1*1000);
                         loop = false;
                     }
                 } else {
@@ -328,7 +327,7 @@ int BLAST_RunReceiver(void *receiver) {
                         _receiver->state = BLAST_RECEIVERSTATE_RECEIVED_IS_BLAST_OVER;
                     } else {
                         // SDL_Log("[Receiver %.8X]: ERROR: %s", _receiver->uuid, SDL_GetError());
-                        SDL_Delay(10*1000);
+                        SDL_Delay(1*1000);
                         loop = false;
                     }
                 }
@@ -336,7 +335,6 @@ int BLAST_RunReceiver(void *receiver) {
             }
             case BLAST_RECEIVERSTATE_RECEIVED_DISCONNECT: {
                 // SDL_Log("[Receiver %.8X]: Free memory.\n", _receiver->uuid);
-                SDL_free(_receiver->records_written);
                 SDL_CloseAsyncIO(io, true, io_queue, NULL);
                 SDL_DestroyAsyncIOQueue(io_queue);
                 loop = false;

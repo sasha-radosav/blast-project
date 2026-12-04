@@ -70,39 +70,32 @@ int main(int argc, char **argv) {
     BLAST_Sender *sender = BLAST_CreateSender(port, receiver_address, receiver_port, file_path, file_name, record_size, max_records_per_packet, packet_loss);
     int progress_percent = 0;
     float progress_bins[40];
-    int progress_bin_lims[40]; progress_bin_lims[0] = -1;
     char progress_string[] = "[                                        ] (%3d%%)";
     while (sender->records_sent == NULL) {
         // wait
     }
     unsigned long long ns_start = SDL_GetTicks();
     while (sender->state != BLAST_SENDERSTATE_SENT_DISCONNECT) {
-        if (progress_bin_lims[0] == -1) {
-            for (int i = 0; i < 40; ++i) {
-                progress_bin_lims[i] = (sender->records_count * (i + 1)) / 40;
-            }
-        }
         progress_percent = (100 * sender->records_sent_count) / sender->records_count;
         for (int i = 0; i < 40; ++i) {
             progress_bins[i] = 0.0f;
         }
-        for (int i = 0; i < sender->records_sent_count; ++i) {
-            int r = sender->records_sent[i];
-            int j = 0;
-            for (int j = 0; j < 40; ++j) {
-                if (r < progress_bin_lims[j+1]) { break; }
+        for (int i = 0; i < sender->records_count; ++i) {
+            if (sender->records_sent[i] == 1) {
+                int bin = (i * 40) / sender->records_count;
+                progress_bins[bin] += 1.0f;
             }
-            progress_bins[j] += 1.0f;
-            // i have decided that i don't care about downsampling anymore. if you have less than 40 records to send idc the display can be buggy. you'll live.
         }
         for (int i = 0; i < 40; ++i) {
             int record_l = (sender->records_count*i)/40;
             int record_r = (sender->records_count*(i+1))/40;
-            progress_bins[i] /= (record_r - record_l);
-            if (progress_bins[i] == 0.0f) { progress_string[i+1] = ' '; }
+            if (record_r > record_l) {
+                progress_bins[i] /= (record_r - record_l);
+            }
+            if (progress_bins[i] <= 0.0f) { progress_string[i+1] = ' '; }
             else if (progress_bins[i] < 0.5f) { progress_string[i+1] = '.'; }
-            else if (progress_bins[i] < 1.0f) { progress_string[i+1] = 'x'; }
-            else if (progress_bins[i] == 1.0f) { progress_string[i+1] = 'X'; }
+            else if (progress_bins[i] < 0.999f) { progress_string[i+1] = 'x'; }
+            else if (progress_bins[i] <= 1.001f) { progress_string[i+1] = 'X'; }
             else { progress_string[i+1] = '?'; }
         }
         printf("\x1b[2K\r");
