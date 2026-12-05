@@ -1,6 +1,6 @@
 # Description
 
-This project is an implementation of the BLAST protocol, which enables fast file transfer between two endpoints over UDP (the User Datagram Protocol) by dividing files into records which can be read, sent, received, and written concurrently and asynchronously. The protocol accounts for packet loss and operates correctly under tested simulated packet loss levels of 0, 10, 25, 50, 75, and 90.
+This project is an implementation of the BLAST protocol, which enables fast file transfer between two endpoints over UDP (the User Datagram Protocol) by dividing files into records which can be read, sent, received, and written concurrently and asynchronously. The protocol accounts for packet loss and operates correctly under tested simulated packet loss levels of 0%, 10%, 25%, 50%, 75%, and 90%.
 
 To ensure cross-platform compatibility, this implementation uses the **SDL3** and **SDL3_net** libraries, which provide cross-platform bindings to various C standard library functions and network APIs.
 
