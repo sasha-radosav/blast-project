@@ -51,10 +51,12 @@ cmake --build build
 ```
 
 You may need to install the dependencies **SDL3** and **SDL3_net**. Full installation instructions for all platforms can be found at [https://github.com/libsdl-org/SDL/blob/main/INSTALL.md].
-On Windows with UCRT64, you can install all of the necessary dependencies with:
+
+On Windows systems with UCRT64, you can install all of the necessary dependencies with:
 ```
 pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-sdl3 mingw-w64-ucrt-x86_64-sdl3_net
 ```
+
 Similarly, on Arch-based Linux systems, the necessary dependencies can be installed with:
 ```
 pacman -S gcc ninja cmake sdl3 sdl3_net
